@@ -1,0 +1,56 @@
+import json
+import sqlite3
+import urllib.error
+import urllib.request
+
+OLLAMA = "http://localhost:11434"
+EMBED_MODEL = "nomic-embed-text"
+GEN_MODEL = "gemma4:12b"
+DIM = 768
+
+
+class OllamaDown(RuntimeError):
+    pass
+
+
+def _post(path, payload):
+    req = urllib.request.Request(
+        OLLAMA + path,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.URLError as e:
+        raise OllamaDown(f"Ollama not reachable at {OLLAMA} — is it running? ({e})") from e
+
+
+def embed(texts):
+    return _post("/api/embed", {"model": EMBED_MODEL, "input": texts})["embeddings"]
+
+
+def generate(prompt):
+    reply = _post("/api/generate", {"model": GEN_MODEL, "prompt": prompt, "stream": False})["response"]
+    if not reply.strip():
+        return "Model returned no answer."
+    return reply
+
+
+def get_db(path="vault.db"):
+    import sqlite_vec
+
+    db = sqlite3.connect(path)
+    db.enable_load_extension(True)
+    sqlite_vec.load(db)
+    db.enable_load_extension(False)
+    db.executescript(
+        f"""
+        CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mtime REAL);
+        CREATE TABLE IF NOT EXISTS chunks (
+            id INTEGER PRIMARY KEY, path TEXT, heading TEXT, text TEXT
+        );
+        CREATE VIRTUAL TABLE IF NOT EXISTS vec_chunks USING vec0(embedding float[{DIM}]);
+        """
+    )
+    return db
