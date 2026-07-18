@@ -31,7 +31,10 @@ def embed(texts):
 
 
 def generate(prompt):
-    return _post("/api/generate", {"model": GEN_MODEL, "prompt": prompt, "stream": False})["response"]
+    reply = _post("/api/generate", {"model": GEN_MODEL, "prompt": prompt, "stream": False})["response"]
+    if not reply.strip():
+        return "Model returned no answer."
+    return reply
 
 
 def get_db(path="vault.db"):

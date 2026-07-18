@@ -39,7 +39,7 @@ def sync(db, vault_root=VAULT):
             skipped += 1
             continue
         _delete_file_rows(db, path)
-        text = open(os.path.join(vault_root, path), encoding="utf-8").read()
+        text = open(os.path.join(vault_root, path), encoding="utf-8", errors="replace").read()
         chunks = chunk_markdown(text, path)
         for i in range(0, len(chunks), BATCH):
             batch = chunks[i : i + BATCH]
