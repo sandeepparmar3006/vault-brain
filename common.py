@@ -41,7 +41,10 @@ def generate(prompt):
     return reply
 
 
-def get_db(path="vault.db"):
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vault.db")
+
+
+def get_db(path=DB_PATH):
     import sqlite_vec
 
     db = sqlite3.connect(path)
