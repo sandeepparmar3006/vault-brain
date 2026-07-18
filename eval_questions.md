@@ -67,3 +67,19 @@ Two newly pulled challengers tested against the round-2 champion (mistral:latest
 **Latency** (includes first-call model load into RAM): phi4:14b ranged 6–32s/answer (avg ~17s over 10 calls, total 172s). qwen3:8b ranged 10–36s/answer (avg ~21s over 10 calls, total 208s) — no `<think>` blocks appeared in any qwen3:8b output (thinking mode did not trigger through this prompt template), so no reasoning-artifact stripping was needed. Neither model showed the RAM-pressure slowdown flagged as a risk going in; both stayed well under the 300s timeout on every call.
 
 **Verdict: qwen3:8b is the new champion at 9/10, beating mistral:latest's 7.5/10.** It is the only model across all three rounds to answer Q9 correctly (mistral and phi4 both got tripped up on the corpus-growth numbers; phi4 fabricated a wrong starting figure). qwen3:8b also cleanly resolves Q7 (no blank-completion regression) and picks up half credit on Q6 that phi4 misses entirely. phi4:14b is not recommended as default — it flipped a previously-partial answer (Q6) to a full miss and introduced a new numeric hallucination (Q9) despite being the larger model. Q2 remains an unresolved retrieval-granularity gap for every model tested (GSTIN chunk sits outside top-6); would need chunk merging or higher k to fix, independent of generation model.
+
+## Round 4 — 2026-07-19 (chunk splitting, qwen3:8b)
+
+Chunker change: sections over 1500 chars split by paragraph, with single-newline fallback for giant bullet lists; each piece keeps its heading prefix. Full reindex: 240 → 320 chunks, max chunk 17,835 → 3,129 chars (8 single-line chunks remain over 1,500 — unsplittable without mid-sentence breaks).
+
+Re-tested the three round-3 misses live, all now correct:
+
+| # | Question | Round 3 | Round 4 |
+|---|----------|---------|---------|
+| 2 | GSTIN in Arbuda footer | No | Yes — `27AGUPP3374Q1Z8` exact |
+| 5 | dbl reader bug root cause | Partial | Yes — CSS cascade, `.reader.paged` overriding `.reader.dbl` |
+| 6 | Broker + monthly cost | Partial | Yes — Zerodha Kite Connect, ₹500/month |
+
+Regression spot-check (Q1 address, Q10 Loop Engineering): both still correct.
+
+**Effective score: 10/10 answers on the tracked failure set, no observed regressions.**
