@@ -31,6 +31,24 @@ def embed(texts):
     return _post("/api/embed", {"model": EMBED_MODEL, "input": texts})["embeddings"]
 
 
+def generate_stream(prompt):
+    req = urllib.request.Request(
+        OLLAMA + "/api/generate",
+        data=json.dumps(
+            {"model": GEN_MODEL, "prompt": prompt, "stream": True, "options": {"temperature": 0}}
+        ).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            for line in r:
+                tok = json.loads(line).get("response")
+                if tok:
+                    yield tok
+    except urllib.error.URLError as e:
+        raise OllamaDown(f"Ollama not reachable at {OLLAMA} — is it running? ({e})") from e
+
+
 def generate(prompt):
     reply = _post(
         "/api/generate",

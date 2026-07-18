@@ -41,6 +41,24 @@ def test_far_chunks_filtered_out(monkeypatch):
     assert ask.answer(db, "unrelated question") == "Nothing relevant in vault."
 
 
+def test_answer_streaming_emits_tokens_and_sources(monkeypatch, capsys):
+    vec = [1.0] + [0.0] * (common.DIM - 1)
+    db = _seeded_db(monkeypatch, vec)
+    monkeypatch.setattr(ask, "generate_stream", lambda prompt: iter(["Estab", "lishing."]))
+    ask.answer_streaming(db, "arcvex status")
+    out = capsys.readouterr().out
+    assert out.startswith("Establishing.")
+    assert "Sources:\n  - Businesses/Arcvex Trading Co.md # Status" in out
+
+
+def test_answer_streaming_empty_stream(monkeypatch, capsys):
+    vec = [1.0] + [0.0] * (common.DIM - 1)
+    db = _seeded_db(monkeypatch, vec)
+    monkeypatch.setattr(ask, "generate_stream", lambda prompt: iter([]))
+    ask.answer_streaming(db, "arcvex status")
+    assert "Model returned no answer." in capsys.readouterr().out
+
+
 def test_answer_cites_sources(monkeypatch):
     vec = [1.0] + [0.0] * (common.DIM - 1)
     db = _seeded_db(monkeypatch, vec)

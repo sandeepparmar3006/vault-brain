@@ -2,7 +2,7 @@ import sys
 
 from sqlite_vec import serialize_float32
 
-from common import embed, generate, get_db
+from common import embed, generate, generate_stream, get_db
 
 PROMPT = """You answer questions from the user's personal notes. The context below contains excerpts from those notes.
 
@@ -36,17 +36,39 @@ def retrieve(db, question, k=6):
     return [{"path": p, "heading": h, "text": t} for p, h, t, d in rows if d < MAX_DIST]
 
 
+def _context(hits):
+    return "\n\n---\n\n".join(f"[{h['path']} {h['heading']}]\n{h['text']}" for h in hits)
+
+
+def _sources(hits):
+    return "\n".join(f"  - {h['path']} {h['heading']}".rstrip() for h in hits)
+
+
 def answer(db, question):
     hits = retrieve(db, question)
     if not hits:
         return "Nothing relevant in vault."
-    context = "\n\n---\n\n".join(f"[{h['path']} {h['heading']}]\n{h['text']}" for h in hits)
-    reply = generate(PROMPT.format(context=context, question=question)).strip()
-    sources = "\n".join(f"  - {h['path']} {h['heading']}".rstrip() for h in hits)
-    return f"{reply}\n\nSources:\n{sources}"
+    reply = generate(PROMPT.format(context=_context(hits), question=question)).strip()
+    return f"{reply}\n\nSources:\n{_sources(hits)}"
+
+
+def answer_streaming(db, question, out=None):
+    out = out or sys.stdout
+    hits = retrieve(db, question)
+    if not hits:
+        print("Nothing relevant in vault.", file=out)
+        return
+    prompt = PROMPT.format(context=_context(hits), question=question)
+    emitted = False
+    for tok in generate_stream(prompt):
+        print(tok, end="", file=out, flush=True)
+        emitted = True
+    if not emitted:
+        print("Model returned no answer.", end="", file=out)
+    print(f"\n\nSources:\n{_sources(hits)}", file=out)
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit('usage: ask.py "question"')
-    print(answer(get_db(), " ".join(sys.argv[1:])))
+    answer_streaming(get_db(), " ".join(sys.argv[1:]))
