@@ -6,7 +6,7 @@ import urllib.request
 
 OLLAMA = "http://localhost:11434"
 EMBED_MODEL = "nomic-embed-text"
-GEN_MODEL = os.environ.get("VAULT_BRAIN_MODEL", "mistral:latest")
+GEN_MODEL = os.environ.get("VAULT_BRAIN_MODEL", "qwen3:8b")
 DIM = 768
 
 

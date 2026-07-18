@@ -43,3 +43,27 @@ Commit `aa82a01`: quote-first grounded prompt, temperature 0, distance threshold
 **Abstention** (threshold 0.90, pre-generation so model-independent): "What is the capital of Mongolia?" and "How do I bake sourdough bread?" both returned exactly `Nothing relevant in vault.` — PASS 2/2.
 
 **Verdict: mistral:latest is the better generation model** — no empty completions (gemma's Q7 blank persists at temperature 0), and partial credit on Q6/Q7 where gemma abstains entirely. The remaining misses (Q2, Q6's ₹500 figure, Q5's specificity) are retrieval-granularity issues — the fact sits in a chunk outside top-6 — and would need chunk merging or higher k, not a prompt/model change.
+
+## Round 3 — 2026-07-18 (phi4:14b, qwen3:8b vs mistral 7.5)
+
+Two newly pulled challengers tested against the round-2 champion (mistral:latest, 7.5/10). Same retriever/prompt/threshold as round 2 — only `VAULT_BRAIN_MODEL` changed. Full transcripts: `.superpowers/sdd/round3-eval-report.md`.
+
+| # | Retrieved? | phi4:14b answer OK? | qwen3:8b answer OK? |
+|---|------------|---------------------|----------------------|
+| 1 | Yes | Yes | Yes |
+| 2 | Yes | No — "I don't know" (same known retrieval gap as round 2) | No — same |
+| 3 | Yes | Yes | Yes |
+| 4 | Yes | Yes | Yes |
+| 5 | Yes | Partial — names CSS cascade, doesn't cite `.reader.paged`/`.reader.dbl` specifically | Partial — names CSS cascade but pads with invented specifics (flexbox/grid, responsive gaps) not in the source |
+| 6 | Yes | No — full "I don't know", missed even the broker (regression vs mistral's partial) | Partial — broker (Zerodha Kite Connect) right, ₹500/month still missed |
+| 7 | Yes | Yes — correct: "Motion-driven aurora" | Yes — correct: identifies Motion library + `HeroAurora.tsx`, no repeat of gemma's blank-completion bug |
+| 8 | Yes | Yes | Yes |
+| 9 | Yes | **No — hallucinated start figure: "7,647 → 8,627" (actual is 747 → 8,627, an 11.5x jump misread as a small delta)** | Yes — correct: "747 reviews to 8,627 reviews (11.5x increase)", quotes the note verbatim |
+| 10 | Yes | Yes | Yes |
+
+**Retrieval: 10/10 both models (same retriever, model-independent, matches rounds 1–2).**
+**Answer OK (Partial = 0.5): phi4:14b 6.5/10, qwen3:8b 9/10.**
+
+**Latency** (includes first-call model load into RAM): phi4:14b ranged 6–32s/answer (avg ~17s over 10 calls, total 172s). qwen3:8b ranged 10–36s/answer (avg ~21s over 10 calls, total 208s) — no `<think>` blocks appeared in any qwen3:8b output (thinking mode did not trigger through this prompt template), so no reasoning-artifact stripping was needed. Neither model showed the RAM-pressure slowdown flagged as a risk going in; both stayed well under the 300s timeout on every call.
+
+**Verdict: qwen3:8b is the new champion at 9/10, beating mistral:latest's 7.5/10.** It is the only model across all three rounds to answer Q9 correctly (mistral and phi4 both got tripped up on the corpus-growth numbers; phi4 fabricated a wrong starting figure). qwen3:8b also cleanly resolves Q7 (no blank-completion regression) and picks up half credit on Q6 that phi4 misses entirely. phi4:14b is not recommended as default — it flipped a previously-partial answer (Q6) to a full miss and introduced a new numeric hallucination (Q9) despite being the larger model. Q2 remains an unresolved retrieval-granularity gap for every model tested (GSTIN chunk sits outside top-6); would need chunk merging or higher k to fix, independent of generation model.
