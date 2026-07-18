@@ -2,7 +2,7 @@
 
 Fully offline assistant over the Obsidian vault. Local embeddings + local model via Ollama — no cloud.
 
-Status: working. Index: python index.py. Ask: python ask.py "question". Eval: 10/10 retrieval, 6/10 answer (see eval_questions.md).
+Status: working. Index: python index.py. Ask: python ask.py "question". Eval round 2: 10/10 retrieval, 7.5/10 answer with `VAULT_BRAIN_MODEL=mistral:latest` (default gemma4:12b scored 6.5/10), abstention 2/2 (see eval_questions.md).
 
 ## Plan
 
