@@ -1,11 +1,12 @@
 import json
+import os
 import sqlite3
 import urllib.error
 import urllib.request
 
 OLLAMA = "http://localhost:11434"
 EMBED_MODEL = "nomic-embed-text"
-GEN_MODEL = "gemma4:12b"
+GEN_MODEL = os.environ.get("VAULT_BRAIN_MODEL", "gemma4:12b")
 DIM = 768
 
 
@@ -31,7 +32,10 @@ def embed(texts):
 
 
 def generate(prompt):
-    reply = _post("/api/generate", {"model": GEN_MODEL, "prompt": prompt, "stream": False})["response"]
+    reply = _post(
+        "/api/generate",
+        {"model": GEN_MODEL, "prompt": prompt, "stream": False, "options": {"temperature": 0}},
+    )["response"]
     if not reply.strip():
         return "Model returned no answer."
     return reply
