@@ -9,7 +9,7 @@ Status: working. Index: python index.py. Ask: python ask.py "question". Eval rou
 1. `index.py` — chunk vault markdown by heading, embed with `nomic-embed-text`, store in SQLite + sqlite-vec, incremental via mtime
 2. `ask.py` — embed question, top-k retrieve, answer with `gemma4:12b`, cite source notes
 3. Quality pass — 10 real questions, tune chunk size / k
-4. Optional — launchd auto-reindex
+4. `com.sandeep.vault-brain.plist` — hourly auto-reindex via launchd (installed; log: ~/Library/Logs/vault-brain.log)
 
 ## Recommendations
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.sandeep.vault-brain</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/sandeepparmar/.claude/projects/vault-brain/.venv/bin/python</string>
+        <string>/Users/sandeepparmar/.claude/projects/vault-brain/index.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/sandeepparmar/.claude/projects/vault-brain</string>
+    <key>StartInterval</key>
+    <integer>3600</integer>
+    <key>StandardErrorPath</key>
+    <string>/Users/sandeepparmar/Library/Logs/vault-brain.log</string>
+    <key>StandardOutPath</key>
+    <string>/Users/sandeepparmar/Library/Logs/vault-brain.log</string>
+</dict>
+</plist>
