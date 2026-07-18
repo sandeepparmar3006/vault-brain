@@ -2,7 +2,7 @@
 
 Fully offline assistant over the Obsidian vault. Local embeddings + local model via Ollama — no cloud.
 
-Status: planned, not started. Design: [docs/superpowers/specs/2026-07-18-vault-brain-design.md](docs/superpowers/specs/2026-07-18-vault-brain-design.md)
+Status: working. Index: python index.py. Ask: python ask.py "question". Eval: 10/10 retrieval, 6/10 answer (see eval_questions.md).
 
 ## Plan
 
