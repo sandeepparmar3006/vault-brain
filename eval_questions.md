@@ -83,3 +83,29 @@ Re-tested the three round-3 misses live, all now correct:
 Regression spot-check (Q1 address, Q10 Loop Engineering): both still correct.
 
 **Effective score: 10/10 answers on the tracked failure set, no observed regressions.**
+
+## Round 5 — 2026-07-19 (deepseek-r1:8b vs qwen3:8b champion)
+
+Challenger `deepseek-r1:8b` (reasoning model) run against the full 10-question set on the current index (post round-4 chunk-splitting). Same retriever/prompt/threshold as rounds 2–4 — only `VAULT_BRAIN_MODEL` changed. Full transcripts: `.superpowers/sdd/round5-eval-report.md`.
+
+| # | Question | Retrieved? | deepseek-r1:8b answer OK? | Latency |
+|---|----------|------------|---------------------------|---------|
+| 1 | Arcvex address | Yes | Yes | 17s |
+| 2 | GSTIN in Arbuda footer | Yes | Yes — exact `27AGUPP3374Q1Z8` | 14s |
+| 3 | Council decision on redesign | Yes | Yes | 16s |
+| 4 | Cache.add() opaque response fix | Yes | Yes | 21s |
+| 5 | dbl reader bug root cause | Yes | Yes — CSS cascade, `.reader.paged` overriding `.reader.dbl` | 17s |
+| 6 | Broker + monthly cost | Yes | Yes — Zerodha Kite Connect, ₹500/month | 14s |
+| 7 | Portfolio hero animation | Yes | Yes — Motion-driven aurora | 18s |
+| 8 | Zerodha KYC status 2026-07-16 | Yes | Yes | 18s |
+| 9 | SenpAI corpus growth | Partial — expected note `Boards/Main Board.md` not in top-6; correct numbers (747 → 8,627, 11.5x) surfaced via Daily notes instead | Yes | 19s |
+| 10 | Loop Engineering Very High pattern | Yes | Yes — CI Sweeper | 13s |
+
+**Retrieval: 9.5/10** (Q9 hit the right fact through an alternate chunk, not the expected note — model-independent, same retriever as prior rounds).
+**Answer OK: 10/10** — ties qwen3:8b's champion score, with no misses.
+
+**Think-block observation:** deepseek-r1:8b's raw Ollama response (`/api/generate`) separates reasoning into a distinct `"thinking"` JSON field from `"response"`. `ask.py`'s `generate_stream()` only reads `"response"` per token, so **no `<think>...</think>` block ever appeared in any of the 10 terminal outputs** — contrary to the brief's expectation. Reasoning still happens server-side (contributing to latency) but produces no visible clutter.
+
+**Latency:** 167s total / 10 calls, avg **16.7s/answer** (range 13–21s) — no call near the 300s timeout, no RAM-pressure slowdown. Round 3's qwen3:8b full-set benchmark on the same 10 questions: 208s total / 10 calls, avg ~20.8s/answer (range 10–36s). deepseek-r1:8b ran **~20% faster on average** despite being a reasoning model.
+
+**Verdict: switch default to deepseek-r1:8b.** It ties qwen3:8b at 10/10 on Answer OK with no regressions, and is meaningfully faster (~20% lower average latency) with no visible think-block UX cost (Ollama's structured API keeps reasoning out of the printed response). The one soft spot (Q9's retrieval landing on an alternate-but-correct chunk rather than the expected note) is a retrieval-layer artifact identical across models, not a deepseek-r1 regression. Recommend monitoring on a larger question set before fully committing, since reasoning-model latency/behavior can vary more with prompt shape than qwen3:8b's.
