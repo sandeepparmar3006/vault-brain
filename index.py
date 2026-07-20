@@ -4,7 +4,7 @@ import sys
 from sqlite_vec import serialize_float32
 
 from chunker import chunk_markdown
-from common import embed, get_db
+from common import OllamaDown, embed, get_db
 
 VAULT = "/Users/sandeepparmar/Obsidian Vault/Sandeep"
 BATCH = 32
@@ -62,5 +62,9 @@ def sync(db, vault_root=VAULT):
 
 if __name__ == "__main__":
     db = get_db()
-    indexed, skipped = sync(db)
+    try:
+        indexed, skipped = sync(db)
+    except OllamaDown:
+        print("Ollama down, skipping reindex", file=sys.stderr)
+        sys.exit(0)
     print(f"indexed {indexed}, unchanged {skipped}", file=sys.stderr)
