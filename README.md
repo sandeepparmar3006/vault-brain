@@ -1,20 +1,50 @@
 # vault-brain
 
-Fully offline assistant over the Obsidian vault. Local embeddings + local model via Ollama — no cloud.
+Fully offline RAG assistant over an Obsidian vault. Local embeddings + local model via Ollama — no cloud, nothing leaves your machine.
 
-Status: working. Index: python index.py. Ask: python ask.py "question". Eval round 3: 10/10 retrieval, 9/10 answer with `VAULT_BRAIN_MODEL=qwen3:8b` — new best model, beats mistral:latest (7.5/10) and phi4:14b (6.5/10), abstention 2/2 (see eval_questions.md).
+## Setup
 
-## Plan
+1. Install [Ollama](https://ollama.com), then pull the models:
+   ```
+   ollama pull nomic-embed-text
+   ollama pull deepseek-r1:8b
+   ```
+   `deepseek-r1:8b` is the default generation model (see Recommendations for alternatives/sizing). Any Ollama chat model works via `VAULT_BRAIN_MODEL`.
+2. Clone this repo, create a venv, install deps:
+   ```
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+3. Set your vault path and index it:
+   ```
+   VAULT_BRAIN_ROOT="/path/to/your/obsidian/vault" .venv/bin/python index.py
+   ```
+   Re-run any time — incremental via mtime, only changed files get re-embedded.
+4. Ask questions:
+   ```
+   .venv/bin/python ask.py "question about your notes"
+   ```
 
-1. `index.py` — chunk vault markdown by heading, embed with `nomic-embed-text`, store in SQLite + sqlite-vec, incremental via mtime
-2. `ask.py` — embed question, top-k retrieve, answer with `gemma4:12b`, cite source notes
-3. Quality pass — 10 real questions, tune chunk size / k
-4. `com.sandeep.vault-brain.plist` — hourly auto-reindex via launchd (installed; log: ~/Library/Logs/vault-brain.log)
+### Optional: auto-reindex on a schedule (macOS)
+
+`com.example.vault-brain.plist` is a launchd template. Copy it, fill in your real paths and `VAULT_BRAIN_ROOT`, then:
+```
+cp com.example.vault-brain.plist ~/Library/LaunchAgents/com.you.vault-brain.plist
+# edit paths inside
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.you.vault-brain.plist
+```
+Runs on load and hourly (`StartInterval`). Retries 5x/30s on startup if Ollama isn't up yet.
+
+## How it works
+
+1. `index.py` — chunks vault markdown by heading, embeds with `nomic-embed-text`, stores in SQLite + sqlite-vec, incremental via mtime
+2. `ask.py` — embeds the question, top-k retrieves, answers with the configured model, cites source notes
+3. `chunker.py` — heading-based splitter; sections over 1500 chars split further by paragraph/bullet so facts don't get buried in oversized chunks
 
 ## Recommendations
 
-- Runtime: Ollama (installed). Generation: `gemma4:12b` (7.6 GB, fits 16 GB RAM). Embeddings: `nomic-embed-text` (pull first)
-- Do NOT use `qwen3.6` (23 GB) — swaps on 16 GB
-- Vector store: `sqlite-vec` — no server, single file, stdlib sqlite3 compatible
-- Skip `Templates/` when indexing (vault rule)
-- Keep it two files; web UI only if daily use sticks
+- Generation model: pick based on your RAM — a 7-8B model fits comfortably in 16GB. Set via `VAULT_BRAIN_MODEL` env var.
+- Embeddings: `nomic-embed-text` (pull first)
+- Vector store: `sqlite-vec` — no server, single file, stdlib `sqlite3` compatible
+- `Templates/`, `.obsidian/`, `.trash/` are skipped automatically
+- Write your own eval set (question + expected source note) before tuning chunk size/k — tune only if retrieval misses on real questions

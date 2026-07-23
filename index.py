@@ -1,12 +1,13 @@
 import os
 import sys
+import time
 
 from sqlite_vec import serialize_float32
 
 from chunker import chunk_markdown
 from common import OllamaDown, embed, get_db
 
-VAULT = "/Users/sandeepparmar/Obsidian Vault/Sandeep"
+VAULT = os.environ.get("VAULT_BRAIN_ROOT", "/Users/sandeepparmar/Obsidian Vault/Sandeep")
 BATCH = 32
 
 
@@ -60,11 +61,19 @@ def sync(db, vault_root=VAULT):
     return indexed, skipped
 
 
+# ponytail: retries cover Ollama still booting on RunAtLoad; not a general outage handler
+RETRIES = 5
+RETRY_DELAY = 30
+
 if __name__ == "__main__":
     db = get_db()
-    try:
-        indexed, skipped = sync(db)
-    except OllamaDown:
-        print("Ollama down, skipping reindex", file=sys.stderr)
-        sys.exit(0)
+    for attempt in range(RETRIES):
+        try:
+            indexed, skipped = sync(db)
+            break
+        except OllamaDown:
+            if attempt + 1 == RETRIES:
+                print(f"Ollama down after {RETRIES} attempts, skipping reindex", file=sys.stderr)
+                sys.exit(0)
+            time.sleep(RETRY_DELAY)
     print(f"indexed {indexed}, unchanged {skipped}", file=sys.stderr)

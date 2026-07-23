@@ -11,6 +11,13 @@
     </array>
     <key>WorkingDirectory</key>
     <string>/Users/sandeepparmar/.claude/projects/vault-brain</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>VAULT_BRAIN_ROOT</key>
+        <string>/Users/sandeepparmar/Obsidian Vault/Sandeep</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
     <key>StartInterval</key>
     <integer>3600</integer>
     <key>StandardErrorPath</key>

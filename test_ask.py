@@ -8,7 +8,7 @@ def _seeded_db(monkeypatch, vec):
     db = common.get_db(":memory:")
     cur = db.execute(
         "insert into chunks (path, heading, text) values (?,?,?)",
-        ("Businesses/Arcvex Trading Co.md", "# Status", "Arcvex is establishing"),
+        ("Projects/Widget Co.md", "# Status", "Widget Co is launching"),
     )
     db.execute(
         "insert into vec_chunks (rowid, embedding) values (?,?)",
@@ -21,9 +21,9 @@ def _seeded_db(monkeypatch, vec):
 def test_retrieve_returns_seeded_chunk(monkeypatch):
     vec = [1.0] + [0.0] * (common.DIM - 1)
     db = _seeded_db(monkeypatch, vec)
-    hits = ask.retrieve(db, "arcvex status")
-    assert hits[0]["path"] == "Businesses/Arcvex Trading Co.md"
-    assert hits[0]["text"] == "Arcvex is establishing"
+    hits = ask.retrieve(db, "widget status")
+    assert hits[0]["path"] == "Projects/Widget Co.md"
+    assert hits[0]["text"] == "Widget Co is launching"
 
 
 def test_empty_db_answers_nothing_relevant(monkeypatch):
@@ -44,25 +44,25 @@ def test_far_chunks_filtered_out(monkeypatch):
 def test_answer_streaming_emits_tokens_and_sources(monkeypatch, capsys):
     vec = [1.0] + [0.0] * (common.DIM - 1)
     db = _seeded_db(monkeypatch, vec)
-    monkeypatch.setattr(ask, "generate_stream", lambda prompt: iter(["Estab", "lishing."]))
-    ask.answer_streaming(db, "arcvex status")
+    monkeypatch.setattr(ask, "generate_stream", lambda prompt: iter(["Laun", "ching."]))
+    ask.answer_streaming(db, "widget status")
     out = capsys.readouterr().out
-    assert out.startswith("Establishing.")
-    assert "Sources:\n  - Businesses/Arcvex Trading Co.md # Status" in out
+    assert out.startswith("Launching.")
+    assert "Sources:\n  - Projects/Widget Co.md # Status" in out
 
 
 def test_answer_streaming_empty_stream(monkeypatch, capsys):
     vec = [1.0] + [0.0] * (common.DIM - 1)
     db = _seeded_db(monkeypatch, vec)
     monkeypatch.setattr(ask, "generate_stream", lambda prompt: iter([]))
-    ask.answer_streaming(db, "arcvex status")
+    ask.answer_streaming(db, "widget status")
     assert "Model returned no answer." in capsys.readouterr().out
 
 
 def test_answer_cites_sources(monkeypatch):
     vec = [1.0] + [0.0] * (common.DIM - 1)
     db = _seeded_db(monkeypatch, vec)
-    monkeypatch.setattr(ask, "generate", lambda prompt: "Establishing.")
-    out = ask.answer(db, "arcvex status")
-    assert "Establishing." in out
-    assert "Businesses/Arcvex Trading Co.md" in out
+    monkeypatch.setattr(ask, "generate", lambda prompt: "Launching.")
+    out = ask.answer(db, "widget status")
+    assert "Launching." in out
+    assert "Projects/Widget Co.md" in out
