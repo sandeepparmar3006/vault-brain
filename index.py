@@ -7,8 +7,14 @@ from sqlite_vec import serialize_float32
 from chunker import chunk_markdown
 from common import OllamaDown, embed, get_db
 
-VAULT = os.environ.get("VAULT_BRAIN_ROOT", "/Users/sandeepparmar/Obsidian Vault/Sandeep")
 BATCH = 32
+
+
+def _resolve_vault_root():
+    root = os.environ.get("VAULT_BRAIN_ROOT")
+    if not root:
+        sys.exit("VAULT_BRAIN_ROOT is not set. Point it at your Obsidian vault root.")
+    return os.path.expanduser(root)
 
 
 def _vault_files(root):
@@ -27,7 +33,8 @@ def _delete_file_rows(db, path):
     db.execute("delete from files where path=?", (path,))
 
 
-def sync(db, vault_root=VAULT):
+def sync(db, vault_root=None):
+    vault_root = vault_root or _resolve_vault_root()
     on_disk = dict(_vault_files(vault_root))
     stored = dict(db.execute("select path, mtime from files"))
 

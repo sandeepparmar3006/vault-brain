@@ -1,7 +1,7 @@
 # Vault Brain — Design
 
 **Date:** 2026-07-18
-**Goal:** Learning/fun. Fully offline assistant over the Obsidian vault (`/Users/sandeepparmar/Obsidian Vault/Sandeep`). Ask the life OS anything without cloud.
+**Goal:** Learning/fun. Fully offline assistant over the Obsidian vault (`$VAULT_BRAIN_ROOT`). Ask the life OS anything without cloud.
 
 ## Decision
 

@@ -3,26 +3,26 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.sandeep.vault-brain</string>
+    <string>com.example.vault-brain</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/sandeepparmar/.claude/projects/vault-brain/.venv/bin/python</string>
-        <string>/Users/sandeepparmar/.claude/projects/vault-brain/index.py</string>
+        <string>/path/to/vault-brain/.venv/bin/python</string>
+        <string>/path/to/vault-brain/index.py</string>
     </array>
     <key>WorkingDirectory</key>
-    <string>/Users/sandeepparmar/.claude/projects/vault-brain</string>
+    <string>/path/to/vault-brain</string>
     <key>EnvironmentVariables</key>
     <dict>
         <key>VAULT_BRAIN_ROOT</key>
-        <string>/Users/sandeepparmar/Obsidian Vault/Sandeep</string>
+        <string>/path/to/your/obsidian/vault</string>
     </dict>
     <key>RunAtLoad</key>
     <true/>
     <key>StartInterval</key>
     <integer>3600</integer>
     <key>StandardErrorPath</key>
-    <string>/Users/sandeepparmar/Library/Logs/vault-brain.log</string>
+    <string>/path/to/your/Library/Logs/vault-brain.log</string>
     <key>StandardOutPath</key>
-    <string>/Users/sandeepparmar/Library/Logs/vault-brain.log</string>
+    <string>/path/to/your/Library/Logs/vault-brain.log</string>
 </dict>
 </plist>

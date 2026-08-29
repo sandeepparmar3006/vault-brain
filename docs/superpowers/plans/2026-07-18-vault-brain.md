@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Vault root: `/Users/sandeepparmar/Obsidian Vault/Sandeep`
+- Vault root: `$VAULT_BRAIN_ROOT`
 - Skip `Templates/` directory when indexing (vault rule: do not touch)
 - Generation model: `gemma4:12b` (already pulled). Never use `qwen3.6` (23 GB, swaps on 16 GB RAM)
 - Embedding model: `nomic-embed-text` (768 dimensions)
@@ -281,7 +281,7 @@ from sqlite_vec import serialize_float32
 from chunker import chunk_markdown
 from common import embed, get_db
 
-VAULT = "/Users/sandeepparmar/Obsidian Vault/Sandeep"
+VAULT = "$VAULT_BRAIN_ROOT"
 BATCH = 32
 
 
