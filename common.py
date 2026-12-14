@@ -6,7 +6,9 @@ import urllib.request
 
 OLLAMA = "http://localhost:11434"
 EMBED_MODEL = "nomic-embed-text"
-GEN_MODEL = os.environ.get("VAULT_BRAIN_MODEL", "deepseek-r1:8b")
+GEN_MODEL = os.environ.get("VAULT_BRAIN_MODEL", "qwen3:8b")
+# think off: same eval score, ~2.4x faster (round 6). keep_alive avoids reloading between questions.
+GEN_OPTS = {"think": False, "keep_alive": "30m", "options": {"temperature": 0}}
 DIM = 768
 
 
@@ -35,7 +37,7 @@ def generate_stream(prompt):
     req = urllib.request.Request(
         OLLAMA + "/api/generate",
         data=json.dumps(
-            {"model": GEN_MODEL, "prompt": prompt, "stream": True, "options": {"temperature": 0}}
+            {"model": GEN_MODEL, "prompt": prompt, "stream": True, **GEN_OPTS}
         ).encode(),
         headers={"Content-Type": "application/json"},
     )
@@ -52,7 +54,7 @@ def generate_stream(prompt):
 def generate(prompt):
     reply = _post(
         "/api/generate",
-        {"model": GEN_MODEL, "prompt": prompt, "stream": False, "options": {"temperature": 0}},
+        {"model": GEN_MODEL, "prompt": prompt, "stream": False, **GEN_OPTS},
     )["response"]
     if not reply.strip():
         return "Model returned no answer."

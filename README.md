@@ -7,9 +7,9 @@ Fully offline RAG assistant over an Obsidian vault. Local embeddings + local mod
 1. Install [Ollama](https://ollama.com), then pull the models:
    ```
    ollama pull nomic-embed-text
-   ollama pull deepseek-r1:8b
+   ollama pull qwen3:8b
    ```
-   `deepseek-r1:8b` is the default generation model (see Recommendations for alternatives/sizing). Any Ollama chat model works via `VAULT_BRAIN_MODEL`.
+   `qwen3:8b` is the default generation model, run with thinking off (see Recommendations for alternatives/sizing). Any Ollama chat model works via `VAULT_BRAIN_MODEL`.
 2. Clone this repo, create a venv, install deps:
    ```
    python3 -m venv .venv

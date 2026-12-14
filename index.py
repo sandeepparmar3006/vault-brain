@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+from datetime import datetime
 
 from sqlite_vec import serialize_float32
 
@@ -80,7 +81,7 @@ if __name__ == "__main__":
             break
         except OllamaDown:
             if attempt + 1 == RETRIES:
-                print(f"Ollama down after {RETRIES} attempts, skipping reindex", file=sys.stderr)
+                print(f"{datetime.now():%Y-%m-%d %H:%M} Ollama down after {RETRIES} attempts, skipping reindex", file=sys.stderr)
                 sys.exit(0)
             time.sleep(RETRY_DELAY)
-    print(f"indexed {indexed}, unchanged {skipped}", file=sys.stderr)
+    print(f"{datetime.now():%Y-%m-%d %H:%M} indexed {indexed}, unchanged {skipped}", file=sys.stderr)

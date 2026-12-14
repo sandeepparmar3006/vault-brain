@@ -109,3 +109,17 @@ Challenger `deepseek-r1:8b` (reasoning model) run against the full 10-question s
 **Latency:** 167s total / 10 calls, avg **16.7s/answer** (range 13–21s) — no call near the 300s timeout, no RAM-pressure slowdown. Round 3's qwen3:8b full-set benchmark on the same 10 questions: 208s total / 10 calls, avg ~20.8s/answer (range 10–36s). deepseek-r1:8b ran **~20% faster on average** despite being a reasoning model.
 
 **Verdict: switch default to deepseek-r1:8b.** It ties qwen3:8b at 10/10 on Answer OK with no regressions, and is meaningfully faster (~20% lower average latency) with no visible think-block UX cost (Ollama's structured API keeps reasoning out of the printed response). The one soft spot (Q9's retrieval landing on an alternate-but-correct chunk rather than the expected note) is a retrieval-layer artifact identical across models, not a deepseek-r1 regression. Recommend monitoring on a larger question set before fully committing, since reasoning-model latency/behavior can vary more with prompt shape than qwen3:8b's.
+
+## Round 6 — 2026-12-14 (qwen3:8b with thinking off vs deepseek-r1:8b)
+
+Vault has grown to 293 notes since July. Same retriever, prompt and threshold. Keyword-checked run, one warm-up call first.
+
+| Setup | Answers | Avg latency |
+|-------|---------|-------------|
+| deepseek-r1:8b (thinking on, old default) | 10/10 | 18.5s |
+| deepseek-r1:8b, `think: false` | 9/10, leaks `<think>` text into the answer | 13.9s |
+| **qwen3:8b, `think: false` (new default)** | **10/10** | **7.6s** |
+
+The keyword checker flagged Q5 and Q8 on every setup, but both answers are right for the vault as it is today. Q5: the Manga Reader note now leads with a different dbl bug (`.reader.dbl` hardcoded `direction:rtl`). Q8: the model answers "not yet cleared" from the 2026-07-16 `## Next` section, which matches "24hr KYC pending". Abstention 2/2.
+
+**Verdict:** default is now qwen3:8b with `think: false` and `keep_alive: 30m`, about 2.4x faster with no loss in accuracy. A non-thinking model (llama3.1:8b) accepts `think: false` without error, so `VAULT_BRAIN_MODEL` overrides still work.
